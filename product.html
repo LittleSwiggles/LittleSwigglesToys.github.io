@@ -1231,6 +1231,8 @@ const PRODUCTS = [
 
 ];
 
+const SOLD_OUT_PRODUCT_IDS = new Set([7, 31, 32]);
+
 const UPDATED_PRICES = {
   0: 43, 1: 39, 2: 32, 3: 20, 4: 59.5, 5: 27, 6: 30, 7: 30, 8: 20,
   9: 50, 10: 70, 11: 35, 12: 43, 13: 100, 15: 100, 16: 59.5, 17: 14,
@@ -1243,6 +1245,7 @@ PRODUCTS.forEach(item => {
   if (Object.prototype.hasOwnProperty.call(UPDATED_PRICES, item.id)) {
     item.price = UPDATED_PRICES[item.id];
   }
+  item.soldOut = SOLD_OUT_PRODUCT_IDS.has(item.id);
 });
 
 const params = new URLSearchParams(window.location.search);
@@ -1287,7 +1290,7 @@ function updateCounts(){
 function addProductToCart(id){
   const item = PRODUCTS.find(entry => entry.id === id);
   const index = shopIndex(id);
-  if (!item || index < 0) return;
+  if (!item || item.soldOut || index < 0) return;
   const existing = cart.find(entry => entry.index === index);
   if (existing) existing.qty = (Number(existing.qty) || 0) + 1;
   else cart.push({index, qty:1, title:item.title, price:item.price, image:item.images[0]});
@@ -1311,7 +1314,7 @@ function renderWishlist(){
     <li>
       <img src="${item.image || ''}" alt="">
       <span>${item.title || 'Selected product'}${item.qty > 1 ? ` × ${item.qty}` : ''}</span>
-      <button type="button" onclick="addProductToCart(${SHOP_PRODUCT_IDS[item.index]})">Add to cart</button>
+      <button type="button" onclick="addProductToCart(${SHOP_PRODUCT_IDS[item.index]})" ${PRODUCTS.find(entry => entry.id === SHOP_PRODUCT_IDS[item.index])?.soldOut ? 'disabled' : ''}>${PRODUCTS.find(entry => entry.id === SHOP_PRODUCT_IDS[item.index])?.soldOut ? 'Sold Out' : 'Add to cart'}</button>
       <button type="button" onclick="removeWishlistItem(${item.index})">Remove</button>
     </li>
   `).join('');
@@ -1335,7 +1338,12 @@ updateCounts();
 renderWishlist();
 
 document.getElementById("productTitle").textContent = product.title;
-document.getElementById("productPrice").textContent = "$" + product.price;
+document.getElementById("productPrice").textContent = product.soldOut ? "Sold Out" : "$" + product.price;
+if (product.soldOut) {
+  const addCartButton = document.getElementById("addCartBtn");
+  addCartButton.textContent = "Sold Out";
+  addCartButton.disabled = true;
+}
 document.getElementById("productDetails").textContent = product.details;
 document.getElementById("productMaterials").textContent = product.materials;
 document.getElementById("productExtra").textContent = product.extra;
@@ -1433,7 +1441,9 @@ const HOME_PRODUCT_PRICES = {
 const detailProductId = Number(new URLSearchParams(window.location.search).get("id"));
 const detailPrice = document.getElementById("productPrice");
 if (detailPrice && Number.isInteger(detailProductId)) {
-  detailPrice.textContent = `$${HOME_PRODUCT_PRICES[detailProductId] ?? 41}`;
+  detailPrice.textContent = SOLD_OUT_PRODUCT_IDS.has(detailProductId)
+    ? "Sold Out"
+    : `$${HOME_PRODUCT_PRICES[detailProductId] ?? 41}`;
 }
 </script>
 </body>
