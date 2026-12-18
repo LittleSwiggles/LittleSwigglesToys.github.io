@@ -707,7 +707,7 @@ const PRODUCTS = [
   }
 ];
 
-const SOLD_OUT_PRODUCT_IDS = new Set([7, 31, 32]);
+const SOLD_OUT_PRODUCT_IDS = new Set([2, 6, 7, 31, 32]);
 function isSoldOut(product){
   return SOLD_OUT_PRODUCT_IDS.has(Number(product.link.split("id=")[1]));
 }
