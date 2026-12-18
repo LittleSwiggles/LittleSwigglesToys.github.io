@@ -908,6 +908,7 @@ function render() {
 render();
 
 const homeScrollKey = "littleSwigglesHomeScroll";
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 document.getElementById("products").addEventListener("click", event => {
   const productLink = event.target.closest(".product-link");
   if (productLink) {
@@ -917,8 +918,11 @@ document.getElementById("products").addEventListener("click", event => {
 window.addEventListener("pageshow", () => {
   const savedScrollY = sessionStorage.getItem(homeScrollKey);
   if (savedScrollY !== null) {
-    sessionStorage.removeItem(homeScrollKey);
-    requestAnimationFrame(() => window.scrollTo(0, Number(savedScrollY)));
+    const restoreScroll = () => {
+      window.scrollTo(0, Number(savedScrollY));
+      sessionStorage.removeItem(homeScrollKey);
+    };
+    requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(restoreScroll, 50)));
   }
 });
 
